@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repbuds – Wireless, Redefined</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- PayPal SDK (Buttons component explicitly loaded) -->
+  <script src="https://www.paypal.com/sdk/js?client-id=ATs4aOdMgIA6VCk177YgmFrxKcfCtY0OAc_PGU40LDPzk2CSVBpOikrNkZRUExloHy9VNBxHN63cdfxj&currency=USD&components=buttons" defer></script>
+
+  <style>
+    :root {
+      --bg:#050505; --card:#0f0f0f; --text:#fff; --muted:#9ca3af; --accent:#6366f1; --accent2:#22d3ee;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',sans-serif;background:radial-gradient(1200px 600px at top,#0b0b1a,var(--bg));color:var(--text)}
+    header{position:fixed;top:0;width:100%;padding:20px 40px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(12px);background:rgba(5,5,5,.6);z-index:100}
+    header h1{font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    nav a{margin-left:24px;color:var(--muted);text-decoration:none}
+    nav a:hover{color:var(--text)}
+    .hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:120px 20px}
+    .hero h2{font-size:clamp(3rem,6vw,5rem);font-weight:800;margin-bottom:20px}
+    .hero p{max-width:700px;margin:0 auto 40px;color:var(--muted)}
+    .cta{padding:14px 34px;border-radius:999px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent2));font-weight:700;cursor:pointer}
+    section.products{padding:120px 40px;max-width:1400px;margin:auto}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px}
+    .card{background:linear-gradient(180deg,#111,#0a0a0a);border-radius:28px;padding:30px;transition:.4s}
+    .card img{width:100%;height:220px;object-fit:contain;margin-bottom:20px}
+    .card h3{margin-bottom:10px}
+    .card p{color:var(--muted);font-size:.95rem;margin-bottom:14px}
+    .price{font-size:1.3rem;font-weight:700;margin-bottom:12px}
+    .cart{position:fixed;right:20px;bottom:20px;background:#111;padding:20px;border-radius:20px;width:320px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+    .cart h4{margin-bottom:10px}
+    .cart-item{font-size:.9rem;display:flex;justify-content:space-between;margin-bottom:6px;color:var(--muted)}
+    footer{text-align:center;padding:80px 40px;color:var(--muted)}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Repbuds</h1>
+  <nav><a href="#products">Products</a></nav>
+</header>
+
+<section class="hero">
+  <div>
+    <h2>Wireless sound,<br>perfected.</h2>
+    <p>Repbuds are engineered for clarity, comfort, and power — designed for people who demand premium audio.</p>
+    <button class="cta" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+  </div>
+</section>
+
+<section id="products" class="products">
+  <div class="grid">
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df" alt="Repbud">
+      <h3>Repbud</h3>
+      <p>Balanced sound, lightweight comfort, and 24‑hour battery life. Built for everyday use.</p>
+      <div class="price">$99</div>
+      <button class="cta" onclick="addToCart('Repbud',99)">Add to Cart</button>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1585386959984-a41552231692" alt="Repbud Pro 2">
+      <h3>Repbud Pro 2</h3>
+      <p>Adaptive ANC, spatial audio, deeper bass, and crystal‑clear calls.</p>
+      <div class="price">$179</div>
+      <button class="cta" onclick="addToCart('Repbud Pro 2',179)">Add to Cart</button>
+    </div>
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1608042314453-ae338d80c427" alt="Repbud Pro 3">
+      <h3>Repbud Pro 3</h3>
+      <p>Lossless wireless audio, AI noise cancellation, titanium finish.</p>
+      <div class="price">$249</div>
+      <button class="cta" onclick="addToCart('Repbud Pro 3',249)">Add to Cart</button>
+    </div>
+  </div>
+</section>
+
+<div class="cart" id="cart">
+  <h4>Cart</h4>
+  <div id="cartItems"></div>
+  <strong>Total: $<span id="total">0</span></strong>
+  <div id="paypal-button-container" style="margin-top:15px"></div>
+</div>
+
+<footer>
+  <p>© 2026 Repbuds. Secure checkout powered by PayPal.</p>
+</footer>
+
+<script>
+  let cart = [];
+
+  function addToCart(name, price) {
+    cart.push({ name, price });
+    renderCart();
+  }
+
+  function renderCart() {
+    const el = document.getElementById('cartItems');
+    const total = cart.reduce((s, i) => s + i.price, 0);
+    el.innerHTML = cart.map(i => `<div class='cart-item'><span>${i.name}</span><span>$${i.price}</span></div>`).join('');
+    document.getElementById('total').innerText = total.toFixed(2);
+  }
+
+  window.addEventListener('load', () => {
+    if (typeof paypal === 'undefined') {
+      alert('PayPal SDK did not load. Make sure you are using HTTPS (GitHub Pages) and a valid Client ID.');
+      return;
+    }
+
+    paypal.Buttons({
+      style: { layout: 'vertical', shape: 'pill' },
+      createOrder: (data, actions) => {
+        const total = cart.reduce((s, i) => s + i.price, 0);
+        if (total <= 0) {
+          alert('Your cart is empty. Add a product before checkout.');
+          throw new Error('Empty cart');
+        }
+        return actions.order.create({
+          purchase_units: [{ amount: { value: total.toFixed(2) } }]
+        });
+      },
+      onApprove: (data, actions) => {
+        return actions.order.capture().then(details => {
+          alert('Order completed by ' + details.payer.name.given_name);
+          console.log('ORDER DETAILS (use this for shipping):', details);
+          cart = [];
+          renderCart();
+        });
+      }
+    }).render('#paypal-button-container');
+  });
+</script>
+</body>
+</html>
